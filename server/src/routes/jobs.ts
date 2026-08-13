@@ -1,18 +1,19 @@
 import { Router } from "express";
 import { pool } from "../config/db.js";
 import type { Request, Response } from "express";
+import auth from "../middleware/auth.js";
 
 const router = Router();
 
-router.post("/", async (req: Request, res: Response) => {
+router.post("/", auth, async (req: Request, res: Response) => {
   try {
     const { company, position, status, jobType, dateApplied } = req.body;
-
+    const userId = req.user?.userId;
     const result = await pool.query(
-      `INSERT INTO jobs(company, position, status, job_type, date_applied)
-      VALUES ($1, $2, $3, $4, $5)
+      `INSERT INTO jobs(user_id,company, position, status, job_type, date_applied)
+      VALUES ($1, $2, $3, $4, $5, $6)
       RETURNING *`,
-      [company, position, status, jobType, dateApplied],
+      [userId, company, position, status, jobType, dateApplied],
     );
     res.status(201).json({
       message: "Job added successfully",
@@ -24,9 +25,15 @@ router.post("/", async (req: Request, res: Response) => {
   }
 });
 
-router.get("/", async (req: Request, res: Response) => {
+router.get("/", auth, async (req: Request, res: Response) => {
   try {
-    const result = await pool.query("SELECT * FROM jobs ORDER BY id DESC");
+    const userId = req.user?.userId;
+    const result = await pool.query(
+      `SELECT * FROM jobs
+       WHERE user_id = $1
+       ORDER BY id DESC`,
+      [userId],
+    );
 
     res.status(200).json(result.rows);
   } catch (error) {

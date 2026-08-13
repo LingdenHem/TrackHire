@@ -57,12 +57,6 @@ function JobSummary({ jobs }: JobsummaryProps) {
     },
   ];
 
-  console.log("jobs:", jobs);
-  console.log("totalJobsCount:", totalJobsCount);
-  console.log("totalJobsApplied:", totalJobsApplied);
-  console.log("interviewCount:", interviewCount);
-  console.log("totalJobsOffer:", totalJobsOffer);
-  console.log("totalJobsReject:", totalJobsRejected);
   return (
     <div className="grid grid-cols-5 gap-4">
       {jobStats.map((stat) => {

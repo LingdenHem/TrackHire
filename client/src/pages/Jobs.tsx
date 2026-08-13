@@ -10,11 +10,16 @@ function Jobs() {
   const [refresh, setRefresh] = useState(0);
   const [jobs, setJobs] = useState<Job[]>([]);
   const [error, setError] = useState("");
-
+  const token = localStorage.getItem("token");
   useEffect(() => {
     const getJobs = async () => {
       try {
-        const response = await axios.get(`${API_URL}/api/jobs`);
+        const response = await axios.get(`${API_URL}/api/jobs`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
         console.log(response.data);
         setJobs(response.data);
       } catch (error) {

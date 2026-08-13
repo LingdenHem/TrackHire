@@ -17,30 +17,44 @@ function AddJob({ onJobAdded }: AddJobProps) {
   const openForm = () => {
     setIsFormOpen(true);
   };
+
+  const closeForm = () => {
+    setCompany("");
+    setPosition("");
+    setJobType("");
+    setStatus("");
+    setDateApplied("");
+    setIsFormOpen(false);
+  };
+  const token = localStorage.getItem("token");
   const addJobFunc = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     try {
-      await axios.post(`${API_URL}/api/jobs`, {
-        company,
-        position,
-        status,
-        jobType,
-        dateApplied,
-      });
+      await axios.post(
+        `${API_URL}/api/jobs`,
+        {
+          company,
+          position,
+          status,
+          jobType,
+          dateApplied,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      );
 
-      onJobAdded();
       setIsFormOpen(false);
-      setCompany("");
-      setPosition("");
-      setJobType("");
-      setDateApplied("");
+      onJobAdded();
     } catch (error) {}
   };
 
   return (
     <div>
       <button
-        onClick={() => setIsFormOpen(true)}
+        onClick={openForm}
         className="rounded-lg bg-[#4D2B8C] px-5 py-3 font-medium text-white transition hover:opacity-90"
       >
         + Add Job
@@ -55,13 +69,12 @@ function AddJob({ onJobAdded }: AddJobProps) {
             className="w-full max-w-lg rounded-2xl bg-white p-7 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Header */}
             <div className="mb-6 flex items-center justify-between">
               <h2 className="text-2xl font-bold text-gray-900">Add New Job</h2>
 
               <button
                 type="button"
-                onClick={() => setIsFormOpen(false)}
+                onClick={closeForm}
                 className="text-2xl text-gray-500 transition hover:text-gray-900"
               >
                 ×
@@ -149,7 +162,7 @@ function AddJob({ onJobAdded }: AddJobProps) {
               <div className="flex gap-4 pt-3">
                 <button
                   type="button"
-                  onClick={() => setIsFormOpen(false)}
+                  onClick={closeForm}
                   className="flex-1 rounded-lg border border-gray-300 px-4 py-3 font-semibold text-gray-700 transition hover:bg-gray-50"
                 >
                   Cancel

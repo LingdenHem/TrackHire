@@ -11,18 +11,22 @@ import Jobs from "../pages/Jobs";
 import Calendar from "../pages/Calendar";
 import Documents from "../pages/Documents";
 import Settings from "../pages/Settings";
+import ProtectedRoute from "../components/ProtectedRoute";
 
 const router = createBrowserRouter(
   createRoutesFromElements(
     <>
-      <Route path="/" element={<Layout />}>
-        <Route path="" element={<Dashboard />} />
-        <Route path="jobs" element={<Jobs />} />
-        <Route path="calendar" element={<Calendar />} />
-        <Route path="documents" element={<Documents />} />
-        <Route path="settings" element={<Settings />} />
-        <Route path="profile" element={<Profile />} />
+      <Route element={<ProtectedRoute />}>
+        <Route path="/" element={<Layout />}>
+          <Route path="" element={<Dashboard />} />
+          <Route path="jobs" element={<Jobs />} />
+          <Route path="calendar" element={<Calendar />} />
+          <Route path="documents" element={<Documents />} />
+          <Route path="settings" element={<Settings />} />
+          <Route path="profile" element={<Profile />} />
+        </Route>
       </Route>
+
       <Route path="login" element={<Authentication />} />
     </>,
   ),
