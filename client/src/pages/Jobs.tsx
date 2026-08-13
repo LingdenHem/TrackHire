@@ -4,11 +4,13 @@ import AddJob from "../components/AddJob";
 import JobList from "../components/JobList";
 import JobSummary from "../components/JobSummary";
 import type Job from "../types/job";
+import SearchBar from "../components/SearchBar";
 const API_URL = import.meta.env.VITE_API_URL;
 
 function Jobs() {
   const [refresh, setRefresh] = useState(0);
   const [jobs, setJobs] = useState<Job[]>([]);
+  const [search, setSearch] = useState("");
   const [error, setError] = useState("");
   const token = localStorage.getItem("token");
   useEffect(() => {
@@ -30,21 +32,26 @@ function Jobs() {
     getJobs();
   }, [refresh]);
 
+  const filteredJobs = jobs.filter((job) =>
+    job.position.toLowerCase().includes(search.toLowerCase()),
+  );
   const handleJobAdded = () => {
     setRefresh((prev) => prev + 1);
   };
 
   return (
-    <main className="font-inter m-10 space-y-10 ">
+    <main className="m-10 space-y-10 ">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold">Jobs</h1>
           <p>Track all your job applications in one place.</p>
         </div>
+        <SearchBar search={search} setSearch={setSearch} />
         <AddJob onJobAdded={handleJobAdded} />
       </div>
-      <JobSummary jobs={jobs} />
-      <JobList jobs={jobs} />
+
+      <JobSummary jobs={filteredJobs} />
+      <JobList jobs={filteredJobs} />
     </main>
   );
 }

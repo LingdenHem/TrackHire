@@ -139,22 +139,28 @@ function LoginForm() {
           </div>
         </form>
 
-        <p>
-          {isLogin ? "Create an Account" : "Already have an account"}
-          <button
-            onClick={() => {
-              if (isLogin) {
-                setEmail("");
-                setPassword("");
-              }
-              (setIsLogin(!isLogin), setMessage(""));
-            }}
-            className="text-blue-600 underline"
-          >
-            {isLogin ? "Sign up" : "Login"}
-          </button>
-        </p>
-        <p>{message}</p>
+        <div className="mt-6 text-center">
+          <p className="text-sm text-gray-500">
+            {isLogin ? "Don't have an account?" : "Already have an account?"}{" "}
+            <button
+              type="button"
+              onClick={() => {
+                if (isLogin) {
+                  setEmail("");
+                  setPassword("");
+                }
+
+                setIsLogin(!isLogin);
+                setMessage("");
+              }}
+              className="font-semibold text-blue-600 transition-colors hover:text-blue-700 hover:underline"
+            >
+              {isLogin ? "Sign up" : "Login"}
+            </button>
+          </p>
+
+          {message && <p className="mt-3 text-sm text-red-500">{message}</p>}
+        </div>
       </div>
     </div>
   );

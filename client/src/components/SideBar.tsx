@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { NavLink } from "react-router";
+
 function SideBar() {
   const navigation = [
     { name: "Dashboard", path: "/", icon: House },
@@ -24,8 +25,16 @@ function SideBar() {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   return (
     <aside className="flex h-screen w-64 flex-col bg-[#111038] p-4 text-white">
-      <h1 className="mb-8 text-xl font-bold font-inter">TrackHire</h1>
-      <nav className="space-y-2 font-inter">
+      <div className="mb-8 flex items-center gap-3">
+        <img
+          src="/TrackHire_logo.png"
+          alt="TrackHire"
+          className="h-9 w-9 rounded-lg"
+        />
+
+        <h1 className="text-xl font-bold">TrackHire</h1>
+      </div>
+      <nav className="space-y-2">
         {navigation.map((item) => {
           const Icon = item.icon;
           return (
@@ -44,7 +53,7 @@ function SideBar() {
           );
         })}
       </nav>
-      <div className="mt-auto font-inter">
+      <div className="mt-auto">
         {isLoggedIn ? (
           <div className="relative flex items-center">
             <NavLink
@@ -64,7 +73,6 @@ function SideBar() {
               </div>
             </NavLink>
 
-           
             <button
               type="button"
               onClick={() => setIsProfileOpen(!isProfileOpen)}
