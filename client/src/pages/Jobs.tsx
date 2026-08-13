@@ -1,10 +1,29 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import axios from "axios";
 import AddJob from "../components/AddJob";
 import JobList from "../components/JobList";
 import JobSummary from "../components/JobSummary";
+import type Job from "../types/job";
+const API_URL = import.meta.env.VITE_API_URL;
 
 function Jobs() {
   const [refresh, setRefresh] = useState(0);
+  const [jobs, setJobs] = useState<Job[]>([]);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const getJobs = async () => {
+      try {
+        const response = await axios.get(`${API_URL}/api/jobs`);
+        console.log(response.data);
+        setJobs(response.data);
+      } catch (error) {
+        console.error(error);
+        setError("fetching data failed");
+      }
+    };
+    getJobs();
+  }, [refresh]);
 
   const handleJobAdded = () => {
     setRefresh((prev) => prev + 1);
@@ -19,8 +38,8 @@ function Jobs() {
         </div>
         <AddJob onJobAdded={handleJobAdded} />
       </div>
-      <JobSummary />
-      <JobList refresh={refresh} />
+      <JobSummary jobs={jobs} />
+      <JobList jobs={jobs} />
     </main>
   );
 }

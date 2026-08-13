@@ -5,40 +5,64 @@ import {
   CircleCheck,
   CircleX,
 } from "lucide-react";
+import type Job from "../types/job";
 
-const jobStats = [
-  {
-    title: "Total jobs",
-    value: "12",
-    description: "All application",
-    icon: BriefcaseBusiness,
-  },
-  {
-    title: "Applied",
-    value: "8",
-    description: "Application sent",
-    icon: Send,
-  },
-  {
-    title: "Interview",
-    value: "3",
-    description: "In interview",
-    icon: Clock,
-  },
-  {
-    title: "Offer",
-    value: "1",
-    description: "Offer received",
-    icon: CircleCheck,
-  },
-  {
-    title: "Rejected",
-    value: "2",
-    description: "Not moving forward",
-    icon: CircleX,
-  },
-];
-function JobSummary() {
+interface JobsummaryProps {
+  jobs: Job[];
+}
+
+function JobSummary({ jobs }: JobsummaryProps) {
+  const totalJobsCount = jobs.length;
+  const totalJobsApplied = jobs.filter(
+    (job) => job.status === "Applied",
+  ).length;
+  const interviewCount = jobs.filter(
+    (job) => job.status === "Interview",
+  ).length;
+  const totalJobsOffer = jobs.filter((job) => job.status === "Offer").length;
+  const totalJobsRejected = jobs.filter(
+    (job) => job.status === "Rejected",
+  ).length;
+
+  const jobStats = [
+    {
+      title: "Total jobs",
+      value: totalJobsCount,
+      description: "All application",
+      icon: BriefcaseBusiness,
+    },
+    {
+      title: "Applied",
+      value: totalJobsApplied,
+      description: "Application sent",
+      icon: Send,
+    },
+    {
+      title: "Interview",
+      value: interviewCount,
+      description: "In interview",
+      icon: Clock,
+    },
+    {
+      title: "Offer",
+      value: totalJobsOffer,
+      description: "Offer received",
+      icon: CircleCheck,
+    },
+    {
+      title: "Rejected",
+      value: totalJobsRejected,
+      description: "Not moving forward",
+      icon: CircleX,
+    },
+  ];
+
+  console.log("jobs:", jobs);
+  console.log("totalJobsCount:", totalJobsCount);
+  console.log("totalJobsApplied:", totalJobsApplied);
+  console.log("interviewCount:", interviewCount);
+  console.log("totalJobsOffer:", totalJobsOffer);
+  console.log("totalJobsReject:", totalJobsRejected);
   return (
     <div className="grid grid-cols-5 gap-4">
       {jobStats.map((stat) => {

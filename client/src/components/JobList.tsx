@@ -1,48 +1,22 @@
-import { useEffect, useState } from "react";
-import axios from "axios";
-import ReactPaginate from "react-paginate";
-interface Job {
-  id: number;
-  company: string;
-  position: string;
-  status: string;
-  job_type: string;
-  date_applied: string;
-}
+import { useState } from "react";
+
+import type Job from "../types/job";
 
 interface JobListProps {
-  refresh: number;
+  jobs: Job[];
 }
-function JobList({ refresh }: JobListProps) {
-  const [jobList, setJobList] = useState<Job[]>([]);
-  const [error, setError] = useState("");
+function JobList({ jobs }: JobListProps) {
   const [currentPage, setCurrentPage] = useState(1);
 
   const jobsPerPage = 6;
   const lastJobIndex = currentPage * jobsPerPage;
   const firstJobIndex = lastJobIndex - jobsPerPage;
-  const currentJobs = jobList.slice(firstJobIndex, lastJobIndex);
+  const currentJobs = jobs.slice(firstJobIndex, lastJobIndex);
 
-  const totalPages = Math.ceil(jobList.length / jobsPerPage);
-  const API_URL = import.meta.env.VITE_API_URL;
+  const totalPages = Math.ceil(jobs.length / jobsPerPage);
 
-  useEffect(() => {
-    const getJobs = async () => {
-      try {
-        const response = await axios.get(`${API_URL}/api/jobs`);
-        console.log(response.data);
-        setJobList(response.data);
-      } catch (error) {
-        console.error(error);
-        setError("fetching data failed");
-      }
-    };
-    getJobs();
-  }, [refresh]);
   return (
     <div className="mt-8 overflow-hidden rounded-xl border border-gray-200 bg-white">
-      {error && <p className="p-4 text-sm text-red-500">{error}</p>}
-
       <div className="overflow-x-auto">
         <table className="w-full text-left">
           <thead className="border-b border-gray-200 bg-gray-50">
@@ -145,7 +119,6 @@ function JobList({ refresh }: JobListProps) {
           </tbody>
         </table>
         <div className="flex items-center justify-between border-t border-gray-200 px-5 py-4">
-         
           <p className="text-xs text-gray-500">
             Showing{" "}
             <span className="font-medium text-gray-700">
@@ -153,16 +126,13 @@ function JobList({ refresh }: JobListProps) {
             </span>{" "}
             to{" "}
             <span className="font-medium text-gray-700">
-              {Math.min(lastJobIndex, jobList.length)}
+              {Math.min(lastJobIndex, jobs.length)}
             </span>{" "}
-            of{" "}
-            <span className="font-medium text-gray-700">{jobList.length}</span>{" "}
+            of <span className="font-medium text-gray-700">{jobs.length}</span>{" "}
             jobs
           </p>
 
-         
           <div className="flex items-center gap-2">
-            
             <button
               type="button"
               onClick={() => setCurrentPage((prev) => prev - 1)}
@@ -171,7 +141,6 @@ function JobList({ refresh }: JobListProps) {
             >
               ‹
             </button>
-
 
             {Array.from({ length: totalPages }, (_, index) => {
               const pageNumber = index + 1;
