@@ -1,7 +1,7 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import type Job from "../types/job";
-import axios from "axios";
-const API_URL = import.meta.env.VITE_API_URL;
+import { deleteJob } from "../services/jobs";
+
 interface JobListProps {
   jobs: Job[];
   onJobDeleted: () => void;
@@ -27,18 +27,13 @@ function JobList({ jobs, onJobDeleted, onEditJob }: JobListProps) {
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, []);
-  const deleteJob = async (jobId: number) => {
+  const handleDeleteJob = async (jobId: number) => {
     try {
-      const token = localStorage.getItem("token");
-      await axios.delete(`${API_URL}/api/jobs/${jobId}`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      await deleteJob(jobId);
+      onJobDeleted();
     } catch (error) {
       console.error(error);
     }
-    onJobDeleted();
   };
 
   return (
@@ -150,7 +145,7 @@ function JobList({ jobs, onJobDeleted, onEditJob }: JobListProps) {
 
                       <button
                         type="button"
-                        onClick={() => deleteJob(job.id)}
+                        onClick={() => handleDeleteJob(job.id)}
                         className="block w-full px-4 py-2 text-left text-sm text-red-500 hover:bg-red-50"
                       >
                         Delete

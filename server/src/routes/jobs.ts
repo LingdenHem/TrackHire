@@ -7,13 +7,13 @@ const router = Router();
 
 router.post("/", auth, async (req: Request, res: Response) => {
   try {
-    const { company, position, status, jobType, dateApplied } = req.body;
+    const { company, position, status, job_type, date_applied } = req.body;
     const userId = req.user?.userId;
     const result = await pool.query(
       `INSERT INTO jobs(user_id,company, position, status, job_type, date_applied)
       VALUES ($1, $2, $3, $4, $5, $6)
       RETURNING *`,
-      [userId, company, position, status, jobType, dateApplied],
+      [userId, company, position, status, job_type, date_applied],
     );
     res.status(201).json({
       message: "Job added successfully",

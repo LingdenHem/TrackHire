@@ -1,11 +1,10 @@
 import { useState, useEffect } from "react";
-import axios from "axios";
+import { getJobs } from "../services/jobs";
 import JobForm from "../components/JobForm";
 import JobList from "../components/JobList";
 import JobSummary from "../components/JobSummary";
 import type Job from "../types/job";
 import SearchBar from "../components/SearchBar";
-const API_URL = import.meta.env.VITE_API_URL;
 
 function Jobs() {
   const [refresh, setRefresh] = useState(0);
@@ -13,24 +12,19 @@ function Jobs() {
   const [search, setSearch] = useState("");
   const [error, setError] = useState("");
   const [editingJob, setEditingJob] = useState<Job | null>(null);
-  const token = localStorage.getItem("token");
-  useEffect(() => {
-    const getJobs = async () => {
-      try {
-        const response = await axios.get(`${API_URL}/api/jobs`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
 
-        console.log(response.data);
-        setJobs(response.data);
+  useEffect(() => {
+    const fetchJobs = async () => {
+      try {
+        const data = await getJobs();
+        setJobs(data);
       } catch (error) {
         console.error(error);
         setError("fetching data failed");
       }
     };
-    getJobs();
+
+    fetchJobs();
   }, [refresh]);
 
   const filteredJobs = jobs.filter((job) =>

@@ -1,6 +1,5 @@
-import axios from "axios";
 import { useState } from "react";
-const API_URL = import.meta.env.VITE_API_URL;
+import { createJob, updateJob, } from "../services/jobs";
 import type Job from "../types/job";
 
 interface JobFormProps {
@@ -9,7 +8,7 @@ interface JobFormProps {
   job?: Job;
 }
 
-function AddJob({ onSuccess, job, onClose }: JobFormProps) {
+function JobForm({ onSuccess, job, onClose }: JobFormProps) {
   const [company, setCompany] = useState(job?.company ?? "");
   const [position, setPosition] = useState(job?.position ?? "");
   const [status, setStatus] = useState(job?.status ?? "Applied");
@@ -35,42 +34,26 @@ function AddJob({ onSuccess, job, onClose }: JobFormProps) {
     setIsFormOpen(false);
     onClose?.();
   };
-  const token = localStorage.getItem("token");
-  const addJobFunc = async (e: React.FormEvent<HTMLFormElement>) => {
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     try {
       if (job) {
-        await axios.patch(
-          `${API_URL}/api/jobs/${job.id}`,
-          {
-            company,
-            position,
-            status,
-            jobType,
-            dateApplied,
-          },
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          },
-        );
+        await updateJob(job.id, {
+          company,
+          position,
+          status,
+          jobType,
+          dateApplied,
+        });
       } else {
-        await axios.post(
-          `${API_URL}/api/jobs`,
-          {
-            company,
-            position,
-            status,
-            jobType,
-            dateApplied,
-          },
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          },
-        );
+        await createJob({
+          company,
+          position,
+          status,
+          job_type: jobType,
+          date_applied: dateApplied,
+        });
       }
 
       setIsFormOpen(false);
@@ -94,7 +77,7 @@ function AddJob({ onSuccess, job, onClose }: JobFormProps) {
       {isFormOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm"
-          onClick={() => setIsFormOpen(false)}
+          onClick={closeForm}
         >
           <div
             className="w-full max-w-lg rounded-2xl bg-white p-7 shadow-2xl"
@@ -115,7 +98,7 @@ function AddJob({ onSuccess, job, onClose }: JobFormProps) {
               </button>
             </div>
 
-            <form onSubmit={addJobFunc} className="space-y-5">
+            <form onSubmit={handleSubmit} className="space-y-5">
               <div>
                 <label className="mb-2 block text-sm font-semibold text-gray-800">
                   Company
@@ -221,4 +204,4 @@ function AddJob({ onSuccess, job, onClose }: JobFormProps) {
   );
 }
 
-export default AddJob;
+export default JobForm;
