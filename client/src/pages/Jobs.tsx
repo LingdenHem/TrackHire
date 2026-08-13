@@ -12,10 +12,12 @@ function Jobs() {
 
   return (
     <main className="font-inter m-10 space-y-10 ">
-      <div>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold">Jobs</h1>
+          <p>Track all your job applications in one place.</p>
+        </div>
         <AddJob onJobAdded={handleJobAdded} />
-        <h1 className="text-3xl font-bold">Jobs</h1>
-        <p>Track all your job applications in one place.</p>
       </div>
       <JobSummary />
       <JobList refresh={refresh} />
