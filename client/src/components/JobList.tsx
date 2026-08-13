@@ -1,19 +1,45 @@
-import { useState } from "react";
-
+import { useState, useEffect, useRef } from "react";
 import type Job from "../types/job";
-
+import axios from "axios";
+const API_URL = import.meta.env.VITE_API_URL;
 interface JobListProps {
   jobs: Job[];
+  onJobDeleted: () => void;
+  onEditJob: (job: Job) => void;
 }
-function JobList({ jobs }: JobListProps) {
+function JobList({ jobs, onJobDeleted, onEditJob }: JobListProps) {
   const [currentPage, setCurrentPage] = useState(1);
-
+  const [openMenuId, setOpenMenuId] = useState<number | null>(null);
   const jobsPerPage = 6;
   const lastJobIndex = currentPage * jobsPerPage;
   const firstJobIndex = lastJobIndex - jobsPerPage;
   const currentJobs = jobs.slice(firstJobIndex, lastJobIndex);
-
   const totalPages = Math.ceil(jobs.length / jobsPerPage);
+
+  useEffect(() => {
+    const handleClickOutside = () => {
+      setOpenMenuId(null);
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
+  const deleteJob = async (jobId: number) => {
+    try {
+      const token = localStorage.getItem("token");
+      await axios.delete(`${API_URL}/api/jobs/${jobId}`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+    } catch (error) {
+      console.error(error);
+    }
+    onJobDeleted();
+  };
 
   return (
     <div className="mt-8 overflow-hidden rounded-xl border border-gray-200 bg-white">
@@ -39,10 +65,6 @@ function JobList({ jobs }: JobListProps) {
 
               <th className="px-6 py-4 text-xs font-semibold text-gray-500">
                 Date Applied
-              </th>
-
-              <th className="px-6 py-4 text-xs font-semibold text-gray-500">
-                Next Step
               </th>
 
               <th className="px-6 py-4 text-xs font-semibold text-gray-500">
@@ -102,17 +124,39 @@ function JobList({ jobs }: JobListProps) {
                   {new Date(job.date_applied).toLocaleDateString()}
                 </td>
 
-                <td className="px-6 py-4">
-                  <div className="text-sm text-gray-700">—</div>
-                </td>
-
-                <td className="px-6 py-4">
+                <td
+                  className="relative px-6 py-4"
+                  onMouseDown={(e) => e.stopPropagation()}
+                >
                   <button
-                    className="text-xl text-gray-400 hover:text-gray-700"
                     type="button"
+                    onClick={() =>
+                      setOpenMenuId(openMenuId === job.id ? null : job.id)
+                    }
+                    className="text-xl text-gray-400 hover:text-gray-700"
                   >
                     ⋮
                   </button>
+
+                  {openMenuId === job.id && (
+                    <div className="absolute right-6 top-12 z-10 w-32 rounded-lg border border-gray-200 bg-white py-1 shadow-lg">
+                      <button
+                        onClick={() => onEditJob(job)}
+                        type="button"
+                        className="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50"
+                      >
+                        Edit
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => deleteJob(job.id)}
+                        className="block w-full px-4 py-2 text-left text-sm text-red-500 hover:bg-red-50"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  )}
                 </td>
               </tr>
             ))}

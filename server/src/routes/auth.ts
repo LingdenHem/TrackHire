@@ -69,7 +69,7 @@ router.post("/login", async (req: Request, res: Response) => {
       },
       process.env.JWT_TOKEN as string,
       {
-        expiresIn: "7d",
+        expiresIn: "1h",
       },
     );
 

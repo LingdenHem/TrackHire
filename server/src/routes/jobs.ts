@@ -43,4 +43,70 @@ router.get("/", auth, async (req: Request, res: Response) => {
     });
   }
 });
+
+router.delete("/:id", auth, async (req: Request, res: Response) => {
+  const { id } = req.params;
+  const userId = req.user?.userId;
+  try {
+    const result = await pool.query(
+      `DELETE FROM jobs
+     WHERE id = $1
+     AND user_id = $2
+     RETURNING *`,
+      [id, userId],
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({
+        message: "Job not found",
+      });
+    }
+
+    return res.status(200).json({
+      message: "Job deleted successfully",
+      job: result.rows[0],
+    });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({
+      message: "Something went wrong",
+    });
+  }
+});
+
+router.patch("/:id", auth, async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    const userId = req.user?.userId;
+    const { company, position, status, jobType, dateApplied } = req.body;
+    const result = await pool.query(
+      `UPDATE jobs
+   SET company = $1,
+       position = $2,
+       status = $3,
+       job_type = $4,
+       date_applied = $5
+   WHERE id = $6
+   AND user_id = $7
+   RETURNING *`,
+      [company, position, status, jobType, dateApplied, id, userId],
+    );
+    if (result.rows.length === 0) {
+      return res.status(404).json({
+        message: "Job not found",
+      });
+    }
+
+    return res.status(200).json({
+      message: "Job updated successfully",
+      job: result.rows[0],
+    });
+  } catch (error) {
+    console.error(error);
+
+    return res.status(500).json({
+      message: "Something went wrong",
+    });
+  }
+});
 export default router;

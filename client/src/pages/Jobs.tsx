@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
-import AddJob from "../components/AddJob";
+import JobForm from "../components/JobForm";
 import JobList from "../components/JobList";
 import JobSummary from "../components/JobSummary";
 import type Job from "../types/job";
@@ -12,6 +12,7 @@ function Jobs() {
   const [jobs, setJobs] = useState<Job[]>([]);
   const [search, setSearch] = useState("");
   const [error, setError] = useState("");
+  const [editingJob, setEditingJob] = useState<Job | null>(null);
   const token = localStorage.getItem("token");
   useEffect(() => {
     const getJobs = async () => {
@@ -33,12 +34,19 @@ function Jobs() {
   }, [refresh]);
 
   const filteredJobs = jobs.filter((job) =>
-    job.position.toLowerCase().includes(search.toLowerCase()),
+    [job.company, job.position, job.job_type, job.status].some((value) =>
+      value.toLowerCase().includes(search.toLowerCase()),
+    ),
   );
-  const handleJobAdded = () => {
+  const handleJobChange = () => {
     setRefresh((prev) => prev + 1);
   };
-
+  const handleJobDeleted = () => {
+    setRefresh((prev) => prev + 1);
+  };
+  const handleEditJob = (job: Job) => {
+    setEditingJob(job);
+  };
   return (
     <main className="m-10 space-y-10 ">
       <div className="flex items-center justify-between">
@@ -46,12 +54,32 @@ function Jobs() {
           <h1 className="text-3xl font-bold">Jobs</h1>
           <p>Track all your job applications in one place.</p>
         </div>
-        <SearchBar search={search} setSearch={setSearch} />
-        <AddJob onJobAdded={handleJobAdded} />
+        <div className="flex items-center gap-3">
+          <SearchBar search={search} setSearch={setSearch} />
+          <JobForm onSuccess={handleJobChange} />
+        </div>
       </div>
+      {editingJob && (
+        <JobForm
+          job={editingJob}
+          onSuccess={() => {
+            setEditingJob(null);
+            handleJobChange();
+          }}
+          onClose={() => setEditingJob(null)}
+        />
+      )}
+
+      {error && (
+        <p className="rounded-md bg-red-50 p-3 text-sm text-red-600">{error}</p>
+      )}
 
       <JobSummary jobs={filteredJobs} />
-      <JobList jobs={filteredJobs} />
+      <JobList
+        jobs={filteredJobs}
+        onJobDeleted={handleJobDeleted}
+        onEditJob={handleEditJob}
+      />
     </main>
   );
 }
