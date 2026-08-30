@@ -4,6 +4,8 @@ import JobForm from "../components/JobForm";
 import JobSummary from "../components/JobSummary";
 import type Job from "../types/job";
 import { getJobs } from "../services/jobs";
+import RecentApplications from "../components/RecentApplications";
+import ApplicationPipeline from "../components/ApplicationPipeline";
 export default function Dashboard() {
   const user = JSON.parse(localStorage.getItem("user") || "null");
   const [jobs, setJobs] = useState<Job[]>([]);
@@ -41,6 +43,8 @@ export default function Dashboard() {
           <JobForm onSuccess={handleJobAdded} />
         </div>
         <JobSummary jobs={jobs} />
+        <RecentApplications jobs={jobs} />
+        <ApplicationPipeline jobs={jobs} />
       </div>
     </main>
   );
