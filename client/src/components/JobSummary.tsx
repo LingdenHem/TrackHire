@@ -28,31 +28,27 @@ function JobSummary({ jobs }: JobsummaryProps) {
     {
       title: "Total jobs",
       value: totalJobsCount,
-      description: "All application",
       icon: BriefcaseBusiness,
     },
     {
       title: "Applied",
       value: totalJobsApplied,
-      description: "Application sent",
       icon: Send,
     },
     {
       title: "Interview",
       value: interviewCount,
-      description: "In interview",
       icon: Clock,
     },
     {
       title: "Offer",
       value: totalJobsOffer,
-      description: "Offer received",
+
       icon: CircleCheck,
     },
     {
       title: "Rejected",
       value: totalJobsRejected,
-      description: "Not moving forward",
       icon: CircleX,
     },
   ];
@@ -79,10 +75,6 @@ function JobSummary({ jobs }: JobsummaryProps) {
 
                 <span className="mt-1 text-2xl font-bold text-gray-900">
                   {stat.value}
-                </span>
-
-                <span className="mt-1 text-xs text-gray-400">
-                  {stat.description}
                 </span>
               </div>
             </div>

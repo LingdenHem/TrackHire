@@ -1,4 +1,5 @@
 import type Job from "../types/job";
+import { Link } from "react-router";
 type RecentAppProps = {
   jobs: Job[];
 };
@@ -10,9 +11,12 @@ function RecentApplications({ jobs }: RecentAppProps) {
       <div className="mb-5 flex items-center justify-between">
         <h1 className="text-xl font-bold text-gray-900">Recent Applications</h1>
 
-        <button className="text-sm font-medium text-purple-600 hover:text-purple-700">
+        <Link
+          to="/jobs"
+          className="text-sm font-medium text-purple-600 hover:text-purple-700"
+        >
           View all jobs →
-        </button>
+        </Link>
       </div>
 
       <div className="overflow-hidden rounded-lg border border-gray-100">

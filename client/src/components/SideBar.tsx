@@ -86,7 +86,7 @@ function SideBar() {
               />
             </button>
 
-            {/* Dropdown */}
+           
             {isProfileOpen && (
               <div className="absolute bottom-full right-0 mb-2 rounded-lg bg-white p-2 shadow-lg">
                 <button

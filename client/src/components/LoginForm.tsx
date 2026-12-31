@@ -159,7 +159,7 @@ function LoginForm() {
             </button>
           </p>
 
-          {message && <p className="mt-3 text-sm text-red-500">{message}</p>}
+          {message && <p className="mt-3 text-sm">{message}</p>}
         </div>
       </div>
     </div>
